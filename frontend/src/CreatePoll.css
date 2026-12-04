@@ -1,0 +1,460 @@
+.create-main {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.create-heading {
+  margin-bottom: 26px;
+}
+
+.create-eyebrow {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: #b9a6ff;
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 1.1px;
+}
+
+.create-heading h1 {
+  margin-top: 14px;
+  font-size: clamp(30px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -1.3px;
+}
+
+.create-subtitle {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.create-card {
+  padding: 34px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background:
+    radial-gradient(480px 200px at 100% 0%, rgba(124, 92, 255, 0.14), transparent 70%),
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.8);
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-divider {
+  height: 1px;
+  margin: 30px 0;
+  background: var(--border);
+}
+
+.section-heading {
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.section-number {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--grad-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  box-shadow: 0 10px 22px -10px rgba(124, 92, 255, 0.9);
+}
+
+.section-heading h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.section-heading p {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.field-label {
+  margin: 4px 0 9px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.field-label span {
+  color: var(--pink);
+}
+
+.field-label .optional-label {
+  margin-left: 6px;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.create-input,
+.create-textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  background: rgba(8, 7, 24, 0.55);
+  color: var(--text);
+  font-size: 15.5px;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.create-textarea {
+  margin-bottom: 4px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.create-input:not(:last-child) {
+  margin-bottom: 18px;
+}
+
+.create-input::placeholder,
+.create-textarea::placeholder {
+  color: var(--text-dim);
+}
+
+.create-input:focus,
+.create-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: rgba(8, 7, 24, 0.8);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.2);
+}
+
+.options-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create-option-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.create-option-number {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: #b9a6ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.create-input.option-input {
+  flex: 1;
+  margin: 0;
+}
+
+.remove-option {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.remove-option .rotate-45 {
+  transform: rotate(45deg);
+}
+
+.remove-option:hover:not(:disabled) {
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+}
+
+.remove-option:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.add-option-button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px dashed rgba(139, 107, 255, 0.45);
+  border-radius: 13px;
+  background: rgba(124, 92, 255, 0.06);
+  color: #b9a6ff;
+  font-size: 14.5px;
+  font-weight: 650;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.add-option-button:hover {
+  border-color: var(--primary);
+  background: rgba(124, 92, 255, 0.14);
+}
+
+/* Settings rows with toggle switches */
+.setting-row {
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.setting-row + .setting-row {
+  margin-top: 10px;
+}
+
+.setting-row:hover {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.setting-row strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.setting-row small {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.setting-row input[type='checkbox'] {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex: none;
+  margin: 0;
+  appearance: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.setting-row input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s;
+}
+
+.setting-row input[type='checkbox']:checked {
+  background: var(--primary);
+}
+
+.setting-row input[type='checkbox']:checked::after {
+  transform: translateX(20px);
+}
+
+.create-error {
+  margin-top: 24px;
+  padding: 13px 16px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 13px;
+  background: rgba(248, 113, 113, 0.1);
+  color: #fecaca;
+  font-size: 14.5px;
+}
+
+.create-submit-area {
+  margin-top: 30px;
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.create-submit-area p {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.create-submit-button {
+  padding: 14px 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--grad-primary);
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px -10px rgba(124, 92, 255, 0.9);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.create-submit-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px -10px rgba(124, 92, 255, 1);
+}
+
+.create-submit-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Success */
+.success-card {
+  max-width: 620px;
+  margin: 24px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.success-icon {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(52, 211, 153, 0.14);
+  color: var(--green);
+  box-shadow: 0 0 0 10px rgba(52, 211, 153, 0.07);
+}
+
+.success-card h1 {
+  margin-top: 14px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.share-link-box {
+  width: 100%;
+  margin-top: 26px;
+  padding: 8px 8px 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: rgba(8, 7, 24, 0.6);
+}
+
+.share-link-box span {
+  min-width: 0;
+  overflow: hidden;
+  color: #c9bdff;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-link-box button {
+  flex: none;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.share-link-box button:hover {
+  background: var(--primary-600);
+}
+
+.success-actions {
+  margin-top: 24px;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.primary-action,
+.secondary-action {
+  padding: 13px 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.primary-action {
+  background: var(--grad-primary);
+  color: #fff;
+  box-shadow: 0 10px 26px -10px rgba(124, 92, 255, 0.9);
+}
+
+.secondary-action {
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+
+.secondary-action:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 600px) {
+  .create-card {
+    padding: 22px 18px;
+  }
+
+  .create-submit-area {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .create-submit-button {
+    justify-content: center;
+  }
+}
