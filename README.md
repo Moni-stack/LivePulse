@@ -160,6 +160,19 @@ The development server will provide a local URL, usually:
 http://localhost:5173
 ```
 
+## Screenshots
+
+### Host Dashboard
+![Host Dashboard](screenshots/dashboard.png)
+
+### Create Poll
+![Create Poll](screenshots/create-poll.png)
+
+### Participant Voting
+![Participant Voting](screenshots/voting-page.png)
+
+### Live Results
+![Live Results](screenshots/live-results.png)
 ## Deployment
 
 LivePulse is deployed using:
