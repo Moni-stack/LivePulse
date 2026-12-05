@@ -15,6 +15,7 @@ type Config struct {
 	RedisDB         int
 	RedisTLSEnabled bool
 	ConnectTimeout  time.Duration
+	AuthSecret      string
 }
 
 func Load() *Config {
@@ -27,6 +28,7 @@ func Load() *Config {
 		RedisDB:         0,
 		RedisTLSEnabled: strings.EqualFold(getEnv("REDIS_TLS_ENABLED", "false"), "true"),
 		ConnectTimeout:  10 * time.Second,
+		AuthSecret:      getEnv("AUTH_SECRET", ""),
 	}
 }
 

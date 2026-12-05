@@ -7,6 +7,16 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || ''
 ).replace(/\/$/, '')
 
+const getAuthToken = () => localStorage.getItem('livepulse-host-token')
+
+const getHost = () => {
+  try {
+    return JSON.parse(localStorage.getItem('livepulse-host') || 'null')
+  } catch {
+    return null
+  }
+}
+
 const INITIAL_OPTIONS = ['', '']
 
 const createQuestion = (index = 0) => ({
@@ -389,17 +399,18 @@ function CreatePoll() {
     setLoading(true)
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/polls`, {        method: 'POST',
+      const response = await fetch(`${API_BASE_URL}/api/polls`, {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${getAuthToken()}`,
         },
 
         body: JSON.stringify({
           title: cleanedTitle,
           description: description.trim(),
           type: pollType,
-          creator_id: 'local-demo-user',
-
+          creator_id: getHost()?.id,
           ...(questionBasedMode && {
             questions: activityQuestions.map((question) => ({
               id: question.id,

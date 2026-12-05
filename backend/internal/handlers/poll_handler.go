@@ -27,6 +27,15 @@ func (h *PollHandler) CreatePoll(c *gin.Context) {
 	var poll models.Poll
 
 	if err := c.ShouldBindJSON(&poll); err != nil {
+		hostID := c.GetString("hostID")
+		if hostID == "" {
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"error": "Host authentication required",
+			})
+			return
+		}
+		
+		poll.CreatorID = hostID
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid request body",
 		})
@@ -98,8 +107,22 @@ func (h *PollHandler) GetPoll(c *gin.Context) {
 
 // GetPollsByCreator handles GET /api/polls/creator/:creatorId.
 func (h *PollHandler) GetPollsByCreator(c *gin.Context) {
+	hostID := c.GetString("hostID")
 	creatorID := c.Param("creatorId")
 
+    if hostID == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "Host authentication required",
+        })
+        return
+    }
+
+    if creatorID != hostID {
+        c.JSON(http.StatusForbidden, gin.H{
+            "error": "You cannot access another host's polls",
+        })
+        return
+    }
 	ctx, cancel := newRequestContext(c)
 	defer cancel()
 

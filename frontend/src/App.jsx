@@ -6,12 +6,25 @@ import { Icon } from './Icons'
 import { Donut, HeroArt } from './Visuals'
 import { OPTION_COLORS, POLL_TYPES, timeAgo } from './visualData'
 import './App.css'
-
-const CREATOR_ID = 'local-demo-user'
+import AuthPage from './AuthPage'
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || ''
 ).replace(/\/$/, '')
+
+const getAuthToken = () => localStorage.getItem('livepulse-host-token')
+
+const getHost = () => {
+  try {
+    return JSON.parse(localStorage.getItem('livepulse-host') || 'null')
+  } catch {
+    return null
+  }
+}
+
+const getAuthHeaders = () => ({
+  Authorization: `Bearer ${getAuthToken()}`,
+})
 
 const WS_BASE_URL = API_BASE_URL
   ? API_BASE_URL.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:')
@@ -31,18 +44,43 @@ const ACTIVITY_NAMES = {
 
 function App() {
   const [pathname, setPathname] = useState(window.location.pathname)
+  const [token, setToken] = useState(getAuthToken())
 
   useEffect(() => {
-    const handleNavigation = () => setPathname(window.location.pathname)
+    const handleNavigation = () => {
+      setPathname(window.location.pathname)
+      setToken(getAuthToken())
+    }
 
     window.addEventListener('popstate', handleNavigation)
+
     return () => window.removeEventListener('popstate', handleNavigation)
   }, [])
 
   const pollRoute = pathname.match(/^\/poll\/([a-fA-F0-9]{24})\/?$/)
   const resultsRoute = pathname.match(/^\/results\/([a-fA-F0-9]{24})\/?$/)
 
+  // Participants can access polls without logging in.
   if (pollRoute) return <VotePage pollId={pollRoute[1]} />
+
+  // Host authentication pages.
+  if (pathname === '/login' || pathname === '/signup') {
+    return (
+      <AuthPage
+        mode={pathname === '/signup' ? 'signup' : 'login'}
+        onAuthenticated={() => {
+          setToken(getAuthToken())
+          window.history.pushState({}, '', '/')
+          setPathname('/')
+        }}
+      />
+    )
+  }
+
+  // All remaining routes require host authentication.
+  if (!token) {
+    return <AuthPage mode="login" />
+  }
 
   if (resultsRoute) {
     return <ResultsDashboard pollId={resultsRoute[1]} />
@@ -61,6 +99,8 @@ function MyPolls() {
   const [polls, setPolls] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const host = getHost()
+  const CREATOR_ID = host?.id
 
   const fetchPolls = useCallback(async () => {
     setLoading(true)
@@ -68,8 +108,11 @@ function MyPolls() {
 
     try {
       const response = await fetch(
-        `${API_BASE_URL}/api/polls/creator/${encodeURIComponent(CREATOR_ID)}`  
-      )
+        `${API_BASE_URL}/api/polls/creator/${encodeURIComponent(CREATOR_ID)}`,
+        { 
+            headers: getAuthHeaders(),
+        },
+      )  
 
       if (!response.ok) {
         throw new Error('Unable to fetch your polls')
@@ -82,7 +125,10 @@ function MyPolls() {
         creatorPolls.map(async (poll) => {
           try {
             const resultResponse = await fetch(
-              `${API_BASE_URL}/api/polls/${poll.id}/results`            
+              `${API_BASE_URL}/api/polls/${poll.id}/results`,
+              {
+                headers: getAuthHeaders(),
+              },
             )
 
             if (!resultResponse.ok) {
@@ -112,6 +158,110 @@ function MyPolls() {
   useEffect(() => {
     fetchPolls()
   }, [fetchPolls])
+
+// Listen for live vote updates for every poll in My Polls.
+const pollIds = polls
+  .map((poll) => poll.id)
+  .filter(Boolean)
+  .join(',')
+
+useEffect(() => {
+  if (!pollIds) return
+
+  let isActive = true
+  const sockets = new Map()
+  const reconnectTimers = new Map()
+  const reconnectDelays = new Map()
+
+  const updatePollVotes = async (pollId) => {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/polls/${pollId}/results`,
+        {
+          headers: getAuthHeaders(),
+        },
+      )
+
+      if (!response.ok) return
+
+      const data = await response.json()
+      const totalVotes = data.results?.total_votes ?? 0
+
+      if (!isActive) return
+
+      setPolls((currentPolls) =>
+        currentPolls.map((poll) =>
+          poll.id === pollId
+            ? { ...poll, totalVotes }
+            : poll,
+        ),
+      )
+    } catch (err) {
+      console.error('Failed to update poll vote count:', err)
+    }
+  }
+
+  const connect = (pollId) => {
+    if (!isActive) return
+
+    const socket = new WebSocket(
+      `${WS_BASE_URL}/api/polls/${pollId}/ws`,
+    )
+
+    sockets.set(pollId, socket)
+
+    socket.onopen = () => {
+      reconnectDelays.set(pollId, 2000)
+    }
+
+    socket.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data)
+
+        if (message.type === 'vote_submitted') {
+          updatePollVotes(pollId)
+        }
+      } catch {
+        console.error('Invalid WebSocket message received')
+      }
+    }
+
+    socket.onclose = () => {
+      if (!isActive) return
+
+      const delay = reconnectDelays.get(pollId) || 2000
+
+      const timer = setTimeout(() => {
+        reconnectDelays.set(
+          pollId,
+          Math.min(delay * 2, 15000),
+        )
+
+        connect(pollId)
+      }, delay)
+
+      reconnectTimers.set(pollId, timer)
+    }
+
+    socket.onerror = () => {
+      socket.close()
+    }
+  }
+
+  pollIds.split(',').forEach((pollId) => {
+    reconnectDelays.set(pollId, 2000)
+    connect(pollId)
+  })
+
+  return () => {
+    isActive = false
+
+    reconnectTimers.forEach((timer) => clearTimeout(timer))
+
+    sockets.forEach((socket) => socket.close())
+  }
+}, [pollIds])
+
 
   const formatDate = (date) => {
     if (!date) return 'Recently created'
@@ -499,8 +649,9 @@ function ResultsDashboard({ pollId }) {
 
   const fetchResults = useCallback(async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/polls/${pollId}/results`)
-
+      const response = await fetch(`${API_BASE_URL}/api/polls/${pollId}/results`, {
+        headers: getAuthHeaders(),
+      })
       if (!response.ok) {
         throw new Error('Unable to fetch poll results')
       }

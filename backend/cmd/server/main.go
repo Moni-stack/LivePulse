@@ -44,6 +44,7 @@ func main() {
 	// Initialize repositories.
 	pollRepository := repositories.NewPollRepository(mongoDB)
 	voteRepository := repositories.NewVoteRepository(mongoDB)
+	hostRepository := repositories.NewHostRepository(mongoDB)
 
 	// Ensure duplicate-vote protection.
 	indexCtx, indexCancel := context.WithTimeout(
@@ -58,12 +59,25 @@ func main() {
 		log.Fatalf("Failed to initialize vote indexes: %v", err)
 	}
 
+	if err := hostRepository.EnsureUniqueEmailIndex(indexCtx); err != nil {
+		indexCancel()
+		_ = database.DisconnectRedis(redisClient)
+		_ = database.DisconnectMongo(mongoClient)
+		log.Fatalf("Failed to initialize host indexes: %v", err)
+	}
+
 	indexCancel()
 	log.Println("Vote indexes initialized successfully")
 
 	// Initialize Redis Pub/Sub.
 	redisPubSub := realtime.NewRedisPubSub(redisClient)
 	log.Println("Redis Pub/Sub initialized successfully")
+
+	// Initialize authentication.
+	authService := services.NewAuthService(
+		hostRepository,
+		cfg.AuthSecret,
+	)
 
 	// Initialize services.
 	pollService := services.NewPollService(pollRepository)
@@ -75,6 +89,7 @@ func main() {
 	resultService := services.NewResultService(pollRepository, voteRepository)
 
 	// Initialize handlers.
+	authHandler := handlers.NewAuthHandler(authService)
 	pollHandler := handlers.NewPollHandler(pollService)
 	voteHandler := handlers.NewVoteHandler(voteService)
 	resultHandler := handlers.NewResultHandler(resultService)
@@ -87,6 +102,10 @@ func main() {
 	router := gin.Default()
 
 	router.Use(corsMiddleware())
+
+	// Host authentication routes.
+	router.POST("/api/auth/signup", authHandler.Signup)
+	router.POST("/api/auth/login", authHandler.Login)
 
 	// Health check.
 	router.GET("/health", func(c *gin.Context) {
@@ -132,6 +151,7 @@ func main() {
 		voteHandler,
 		resultHandler,
 		realtimeHandler,
+		authService,
 	)
 
 	server := &http.Server{

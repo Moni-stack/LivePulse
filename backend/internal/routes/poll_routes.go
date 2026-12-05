@@ -2,6 +2,8 @@ package routes
 
 import (
 	"livepulse/internal/handlers"
+	"livepulse/internal/middleware"
+	"livepulse/internal/services"
 
 	"github.com/gin-gonic/gin"
 )
@@ -12,19 +14,33 @@ func RegisterPollRoutes(
 	voteHandler *handlers.VoteHandler,
 	resultHandler *handlers.ResultHandler,
 	realtimeHandler *handlers.RealtimeHandler,
+	authService *services.AuthService,
 ) {
 	api := router.Group("/api")
+
+	// Public routes: participants do not need to log in.
+	public := api.Group("")
+    {
+        public.GET("/polls/:id", pollHandler.GetPoll)
+        public.POST("/polls/:id/votes", voteHandler.SubmitVote)
+
+        // Public WebSocket: sends vote notifications only.
+        public.GET("/polls/:id/ws", realtimeHandler.HandlePollUpdates)
+    }
+
+	// Protected routes: only authenticated hosts can access these.
+	host := api.Group("")
+	host.Use(middleware.RequireHost(authService))
 	{
-		api.POST("/polls", pollHandler.CreatePoll)
+		host.POST("/polls", pollHandler.CreatePoll)
 
-		// Retrieve all polls belonging to a creator.
-		api.GET("/polls/creator/:creatorId", pollHandler.GetPollsByCreator)
+		// Existing API path is preserved.
+		host.GET(
+			"/polls/creator/:creatorId",
+			pollHandler.GetPollsByCreator,
+		)
 
-		api.GET("/polls/:id", pollHandler.GetPoll)
-		api.POST("/polls/:id/votes", voteHandler.SubmitVote)
-		api.GET("/polls/:id/results", resultHandler.GetResults)
+		host.GET("/polls/:id/results", resultHandler.GetResults)
 
-		// WebSocket connection for live poll updates.
-		api.GET("/polls/:id/ws", realtimeHandler.HandlePollUpdates)
 	}
 }

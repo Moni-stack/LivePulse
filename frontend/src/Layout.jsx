@@ -1,8 +1,25 @@
 import { Icon, Logo } from './Icons'
 import './Layout.css'
 
-// Presentational app frame: sidebar navigation + top bar + content area.
 function AppLayout({ active, topbarRight, children }) {
+  let host = null
+
+  try {
+    host = JSON.parse(localStorage.getItem('livepulse-host') || 'null')
+  } catch {
+    host = null
+  }
+
+  const hostName = host?.name || 'Host'
+  const hostEmail = host?.email || ''
+  const avatarLetter = hostName.charAt(0).toUpperCase()
+  const handleLogout = () => {
+    localStorage.removeItem('livepulse-host-token')
+    localStorage.removeItem('livepulse-host')
+
+    window.location.href = '/login'
+  }
+
   const navItem = (key, href, icon, label) => (
     <a
       className={`nav-item ${active === key ? 'active' : ''}`}
@@ -29,11 +46,19 @@ function AppLayout({ active, topbarRight, children }) {
         </nav>
 
         <div className="sidebar-user">
-          <span className="avatar">D</span>
+          <span className="avatar">{avatarLetter}</span>
           <span className="sidebar-user-text">
-            <strong>Demo user</strong>
-            <small>local-demo-user</small>
+            <strong>{hostName}</strong>
+            <small>{hostEmail}</small>
           </span>
+          <button 
+            type="button"
+            className="logout-button"
+            onClick={handleLogout}
+            title="Log out"
+            aria-label="Log out"
+          >
+          <span style={{ fontSize: 20 }}>↪</span>          </button>
         </div>
       </aside>
 

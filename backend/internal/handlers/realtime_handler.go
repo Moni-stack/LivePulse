@@ -40,9 +40,9 @@ func NewRealtimeHandler(
 			CheckOrigin: func(r *http.Request) bool {
 				origin := r.Header.Get("Origin")
 
-				return origin == "" ||
-					origin == "http://localhost:5173" ||
-					origin == "http://127.0.0.1:5173"
+				return origin == "http://localhost:5173" ||
+					origin == "http://127.0.0.1:5173" ||
+					origin == "https://livepulse-obnjkfga8-monisha-ss-projects.vercel.app"
 			},
 		},
 	}
