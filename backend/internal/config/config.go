@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strings"
 	"time"
 )
 
@@ -12,18 +13,20 @@ type Config struct {
 	RedisAddress    string
 	RedisPassword   string
 	RedisDB         int
+	RedisTLSEnabled bool
 	ConnectTimeout  time.Duration
 }
 
 func Load() *Config {
 	return &Config{
-		ServerPort:     getEnv("SERVER_PORT", "8080"),
-		MongoURI:       getEnv("MONGO_URI", "mongodb://localhost:27017"),
-		MongoDatabase:  getEnv("MONGO_DATABASE", "livepulse"),
-		RedisAddress:   getEnv("REDIS_ADDRESS", "localhost:6379"),
-		RedisPassword:  getEnv("REDIS_PASSWORD", ""),
-		RedisDB:        0,
-		ConnectTimeout: 10 * time.Second,
+		ServerPort:      getEnv("SERVER_PORT", "8080"),
+		MongoURI:        getEnv("MONGO_URI", "mongodb://localhost:27017"),
+		MongoDatabase:   getEnv("MONGO_DATABASE", "livepulse"),
+		RedisAddress:    getEnv("REDIS_ADDRESS", "localhost:6379"),
+		RedisPassword:   getEnv("REDIS_PASSWORD", ""),
+		RedisDB:         0,
+		RedisTLSEnabled: strings.EqualFold(getEnv("REDIS_TLS_ENABLED", "false"), "true"),
+		ConnectTimeout:  10 * time.Second,
 	}
 }
 
