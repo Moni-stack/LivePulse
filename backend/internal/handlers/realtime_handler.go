@@ -39,6 +39,8 @@ func NewRealtimeHandler(
 			WriteBufferSize: 1024,
 			CheckOrigin: func(r *http.Request) bool {
 				origin := r.Header.Get("Origin")
+
+				log.Printf("WebSocket request origin: %q", origin)
 				
 				return origin == "http://localhost:5173" ||
 				    origin == "http://127.0.0.1:5173" ||
