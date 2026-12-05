@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { Icon, Logo } from './Icons'
 import './VotePage.css'
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || ''
+).replace(/\/$/, '')
+
 function getParticipantId(pollId) {
   const storageKey = `livepulse-participant-${pollId}`
 
@@ -82,8 +86,7 @@ function VotePage({ pollId }) {
       setQuizResult(null)
 
       try {
-        const response = await fetch(`/api/polls/${pollId}`)
-
+        const response = await fetch(`${API_BASE_URL}/api/polls/${pollId}`)
         if (!response.ok) {
           if (response.status === 404) {
             throw new Error('This poll could not be found.')
@@ -434,7 +437,7 @@ function VotePage({ pollId }) {
 
     try {
       const response = await fetch(
-        `/api/polls/${pollId}/votes`,
+        `${API_BASE_URL}/api/polls/${pollId}/votes`,
         {
           method: 'POST',
           headers: {

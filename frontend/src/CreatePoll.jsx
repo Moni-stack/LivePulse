@@ -3,6 +3,10 @@ import AppLayout from './Layout'
 import { Icon } from './Icons'
 import './CreatePoll.css'
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || ''
+).replace(/\/$/, '')
+
 const INITIAL_OPTIONS = ['', '']
 
 const createQuestion = (index = 0) => ({
@@ -385,8 +389,7 @@ function CreatePoll() {
     setLoading(true)
 
     try {
-      const response = await fetch('/api/polls', {
-        method: 'POST',
+      const response = await fetch(`${API_BASE_URL}/api/polls`, {        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },

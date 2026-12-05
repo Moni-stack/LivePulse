@@ -9,6 +9,14 @@ import './App.css'
 
 const CREATOR_ID = 'local-demo-user'
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || ''
+).replace(/\/$/, '')
+
+const WS_BASE_URL = API_BASE_URL
+  ? API_BASE_URL.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:')
+  : `${window.location.protocol}//${window.location.host}`
+
 const ACTIVITY_NAMES = {
   multiple_choice: 'Multiple Choice',
   quiz: 'Quiz',
@@ -60,7 +68,7 @@ function MyPolls() {
 
     try {
       const response = await fetch(
-        `/api/polls/creator/${encodeURIComponent(CREATOR_ID)}`,
+        `${API_BASE_URL}/api/polls/creator/${encodeURIComponent(CREATOR_ID)}`  
       )
 
       if (!response.ok) {
@@ -74,7 +82,7 @@ function MyPolls() {
         creatorPolls.map(async (poll) => {
           try {
             const resultResponse = await fetch(
-              `/api/polls/${poll.id}/results`,
+              `${API_BASE_URL}/api/polls/${poll.id}/results`            
             )
 
             if (!resultResponse.ok) {
@@ -491,7 +499,7 @@ function ResultsDashboard({ pollId }) {
 
   const fetchResults = useCallback(async () => {
     try {
-      const response = await fetch(`/api/polls/${pollId}/results`)
+      const response = await fetch(`${API_BASE_URL}/api/polls/${pollId}/results`)
 
       if (!response.ok) {
         throw new Error('Unable to fetch poll results')
@@ -509,7 +517,7 @@ function ResultsDashboard({ pollId }) {
 
   const fetchPoll = useCallback(async () => {
     try {
-      const response = await fetch(`/api/polls/${pollId}`)
+      const response = await fetch(`${API_BASE_URL}/api/polls/${pollId}`)
 
       if (!response.ok) {
         throw new Error('Unable to fetch poll details')
@@ -536,12 +544,9 @@ function ResultsDashboard({ pollId }) {
     const connectWebSocket = () => {
       if (!isActive) return
 
-      const protocol =
-        window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-
-      const socket = new WebSocket(
-        `${protocol}//${window.location.host}/api/polls/${pollId}/ws`,
-      )
+     const socket = new WebSocket(
+      `${WS_BASE_URL}/api/polls/${pollId}/ws`,
+    )
 
       socketRef.current = socket
       setConnectionStatus('connecting')
