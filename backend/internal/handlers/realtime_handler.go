@@ -39,11 +39,12 @@ func NewRealtimeHandler(
 			WriteBufferSize: 1024,
 			CheckOrigin: func(r *http.Request) bool {
 				origin := r.Header.Get("Origin")
-
+				
 				return origin == "http://localhost:5173" ||
-					origin == "http://127.0.0.1:5173" ||
-					origin == "https://livepulse-obnjkfga8-monisha-ss-projects.vercel.app"
-			},
+				    origin == "http://127.0.0.1:5173" ||
+					origin == "https://livepulse-obnjkfga8-monisha-ss-projects.vercel.app" ||
+					origin == "https://livepulse-fxo8qijwv-monisha-ss-projects.vercel.app"
+            },
 		},
 	}
 }
