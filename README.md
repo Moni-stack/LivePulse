@@ -175,6 +175,8 @@ LivePulse is deployed using:
 
 **Backend:** https://livepulse-s62x.onrender.com
 
+**Health Check:** https://livepulse-s62x.onrender.com/health
+
 ## Security
 
 - JWT-based authentication protects host-only operations.
