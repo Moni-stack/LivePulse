@@ -5,8 +5,10 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -83,6 +85,8 @@ func main() {
 
 	// Initialize Gin.
 	router := gin.Default()
+
+	router.Use(corsMiddleware())
 
 	// Health check.
 	router.GET("/health", func(c *gin.Context) {
@@ -173,4 +177,54 @@ func main() {
 	}
 
 	log.Println("LivePulse API stopped")
+}
+
+func corsMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		origin := c.GetHeader("Origin")
+
+		// Requests without an Origin header are not browser CORS requests.
+		if origin == "" {
+			c.Next()
+			return
+		}
+
+		allowed := origin == "http://localhost:5173"
+
+		// Allow the configured production frontend URL.
+		frontendURL := strings.TrimRight(os.Getenv("FRONTEND_URL"), "/")
+		if frontendURL != "" && origin == frontendURL {
+			allowed = true
+		}
+
+		// Allow LivePulse Vercel deployment and production domains.
+		parsedOrigin, err := url.Parse(origin)
+		if err == nil && parsedOrigin.Scheme == "https" {
+			host := parsedOrigin.Hostname()
+
+			if host == "livepulse.vercel.app" ||
+				(strings.HasPrefix(host, "livepulse-") &&
+					strings.HasSuffix(host, ".vercel.app")) {
+				allowed = true
+			}
+		}
+
+		if !allowed {
+			c.AbortWithStatus(http.StatusForbidden)
+			return
+		}
+
+		c.Header("Access-Control-Allow-Origin", origin)
+		c.Header("Vary", "Origin")
+		c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+		c.Header("Access-Control-Allow-Headers", "Origin, Content-Type, Accept, Authorization")
+		c.Header("Access-Control-Max-Age", "86400")
+
+		if c.Request.Method == http.MethodOptions {
+			c.AbortWithStatus(http.StatusNoContent)
+			return
+		}
+
+		c.Next()
+	}
 }
