@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"time"
+    "strings"
 
 	"livepulse/internal/realtime"
 	"livepulse/internal/services"
@@ -39,14 +40,24 @@ func NewRealtimeHandler(
 			WriteBufferSize: 1024,
 			CheckOrigin: func(r *http.Request) bool {
 				origin := r.Header.Get("Origin")
-
-				log.Printf("WebSocket request origin: %q", origin)
 				
-				return origin == "http://localhost:5173" ||
-				    origin == "http://127.0.0.1:5173" ||
-					origin == "https://livepulse-obnjkfga8-monisha-ss-projects.vercel.app" ||
-					origin == "https://livepulse-fxo8qijwv-monisha-ss-projects.vercel.app"
-            },
+				log.Printf("WebSocket request origin: %q", origin)
+
+                // Allow local development.
+                if origin == "http://localhost:5173" ||
+				   origin == "http://127.0.0.1:5173" {
+                   return true
+                }
+
+                // Allow HTTPS deployments belonging to this Vercel project.
+                return strings.HasPrefix(
+                    origin,
+                    "https://livepulse-",
+                ) && strings.HasSuffix(
+                    origin,
+                    "-monisha-ss-projects.vercel.app",
+                ) 
+            }, 
 		},
 	}
 }
